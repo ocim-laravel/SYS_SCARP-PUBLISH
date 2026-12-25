@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "enabled": true,
+  "timezone": "Asia/Jakarta",
+  "description": "Jadwal tayang pilihan Modul 3. Saat antrean kosong / laptop baru menyala dan jam tayang masih jauh, scheduler memakai mode catch-up: unggahan diberi jeda acak 15-30 menit agar tidak spam.",
+  "timeSlots": ["07:00", "11:30", "16:30", "20:00"],
+  "activeDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+  "minLeadMinutes": 2,
+  "catchUp": {
+    "enabled": true,
+    "minGapMinutes": 15,
+    "maxGapMinutes": 30,
+    "startDelayMinutes": 5,
+    "triggerIfNextSlotFartherThanMinutes": 60,
+    "maxItemsPerWindow": 4
+  },
+  "defaultPlatforms": ["tiktok_affiliate", "ig_reels", "youtube_shorts"],
+  "platforms": [
+    { "id": "tiktok_affiliate", "label": "TikTok Affiliate" },
+    { "id": "ig_reels", "label": "IG Reels" },
+    { "id": "youtube_shorts", "label": "YouTube Shorts" },
+    { "id": "fb_pro", "label": "FB Pro" }
+  ]
+}

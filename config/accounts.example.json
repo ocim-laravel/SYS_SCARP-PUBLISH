@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "description": "TEMPLATE mapping akun & niche untuk Modul 3 (Publish & Scheduler). Salin file ini menjadi config/accounts.json lalu sesuaikan dengan akun Anda. Jangan menaruh password/token di file ini.",
+  "updatedAt": "2026-12-25",
+  "accounts": [
+    {
+      "id": "akun-affiliate-01",
+      "label": "Akun Affiliate Utama",
+      "enabled": true,
+      "niche": "gadget & aksesori harian",
+      "language": "id-ID",
+      "defaultPlatforms": ["tiktok_affiliate", "ig_reels", "youtube_shorts"],
+      "scheduleProfile": "default",
+      "presetVoiceId": "",
+      "platforms": {
+        "tiktok_affiliate": {
+          "enabled": true,
+          "username": "@akun_kamu",
+          "label": "TikTok Affiliate (keranjang kuning)",
+          "notes": "Upload manual/keranjang kuning dari folder final. Centang TikTok Affiliate saat menjadwalkan."
+        },
+        "ig_reels": {
+          "enabled": true,
+          "username": "@akun_kamu",
+          "label": "Instagram Reels",
+          "notes": "Reels vertikal 1080x1920, caption dari naskah."
+        },
+        "youtube_shorts": {
+          "enabled": true,
+          "channel": "Nama Channel YouTube",
+          "label": "YouTube Shorts",
+          "notes": "Judul + deskripsi dari paket konten."
+        },
+        "fb_pro": {
+          "enabled": false,
+          "page": "Nama Halaman Facebook",
+          "label": "Facebook Pro / Reels",
+          "notes": "Aktifkan bila akun FB Pro sudah siap."
+        }
+      },
+      "notes": "Template contoh. Tambahkan akun lain di array accounts untuk niche berbeda."
+    },
+    {
+      "id": "akun-affiliate-02",
+      "label": "Akun Niche Kedua (contoh)",
+      "enabled": false,
+      "niche": "kecantikan & skincare lokal",
+      "language": "id-ID",
+      "defaultPlatforms": ["tiktok_affiliate", "ig_reels"],
+      "scheduleProfile": "default",
+      "presetVoiceId": "",
+      "platforms": {
+        "tiktok_affiliate": {
+          "enabled": true,
+          "username": "@akun_kedua",
+          "label": "TikTok Affiliate",
+          "notes": ""
+        },
+        "ig_reels": {
+          "enabled": true,
+          "username": "@akun_kedua",
+          "label": "Instagram Reels",
+          "notes": ""
+        },
+        "youtube_shorts": {
+          "enabled": false,
+          "channel": "",
+          "label": "YouTube Shorts",
+          "notes": ""
+        },
+        "fb_pro": {
+          "enabled": false,
+          "page": "",
+          "label": "FB Pro",
+          "notes": ""
+        }
+      },
+      "notes": "Contoh akun nonaktif; ganti sesuai kebutuhan."
+    }
+  ]
+}

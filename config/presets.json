@@ -1,0 +1,353 @@
+{
+  "version": 2,
+  "profile": "vertical-1080x1920",
+  "script": {
+    "provider": "google-gemini",
+    "model": "gemini-3.5-flash-lite",
+    "language": "id-ID",
+    "style": "affiliate persuasif",
+    "targetDurationSeconds": {
+      "min": 40,
+      "max": 75
+    },
+    "wordsPerSecond": {
+      "min": 2.2,
+      "max": 2.8
+    },
+    "targetWordCount": {
+      "min": 110,
+      "max": 160
+    },
+    "temperature": 0.85,
+    "maxOutputTokens": 3072,
+    "maxRetriesOnInvalidJson": 2,
+    "retryDelayMs": 0,
+    "systemInstruction": "Kamu adalah penulis naskah short-form video affiliate yang kreatif dan patuh aturan. Tugasmu menulis ulang materi sumber menjadi konten ORISINAL dan transformatif: hook kuat di 3 detik pertama, isi yang ringkas dan bermanfaat, lalu call-to-action yang jelas. Naskah harus mengisi penuh seluruh durasi video (target 40-75 detik, sekitar 110-160 kata) agar voiceover ElevenLabs terdengar dari awal hingga akhir. Jangan menyalin kalimat sumber kata per kata. Hindari klaim berlebihan, jaminan medis/keuangan, atau informasi yang tidak didukung materi sumber. Gunakan Bahasa Indonesia yang natural, mudah diucapkan voiceover, dan enak dibaca sebagai caption.",
+    "promptTemplate": "Buat satu naskah voiceover pendek untuk konten afiliasi berdasarkan video sumber berikut.\n\nJudul video sumber: {{title}}\nKreator sumber: {{creator}}\nPlatform sumber: {{platform}}\nTopik / arahan tambahan pengguna: {{topic}}\nCaption atau deskripsi lengkap video sumber:\n{{caption}}\n\nDurasi target: {{minDuration}}-{{maxDuration}} detik (sekitar {{minWords}}-{{maxWords}} kata). Naskah WAJIB cukup panjang untuk mengisi penuh durasi video dari detik 0 sampai akhir, jangan berhenti di tengah.\nGaya bahasa: {{style}}.\n\nReferensi pola hook pemenang (jika ada; pelajari polanya, jangan menyalin kalimatnya):\n{{winning_hooks}}\n\nKetentuan:\n1. Tulis ulang secara transformatif dan orisinal; jangan menyalin kalimat sumber maupun contoh hook pemenang kata per kata.\n2. Struktur: hook kuat di 3 detik pertama (terapkan pola hook pemenang bila referensi tersedia), inti pesan/poin bermanfaat, lalu CTA singkat yang jelas di bagian akhir.\n3. \"script_text\" adalah narasi lengkap yang akan dibacakan voiceover; panjangnya harus mengisi seluruh durasi target.\n4. \"segments\" berisi caption berurutan untuk seluruh naskah; tiap segmen MAKSIMAL 5-6 kata per layar, start < end, tidak saling tumpang tindih, mulai dari 0 dan selesai tepat di durasi target. Teks tiap segmen harus sama dengan potongan script_text.\n5. Kembalikan HANYA JSON valid sesuai skema.",
+    "outputFormat": {
+      "type": "json",
+      "schema": {
+        "type": "OBJECT",
+        "properties": {
+          "script_text": {
+            "type": "STRING",
+            "description": "Naskah voiceover lengkap dalam Bahasa Indonesia, siap dibacakan."
+          },
+          "segments": {
+            "type": "ARRAY",
+            "description": "Segmen caption sinkron untuk seluruh naskah.",
+            "items": {
+              "type": "OBJECT",
+              "properties": {
+                "start": {
+                  "type": "NUMBER",
+                  "description": "Waktu mulai segmen dalam detik."
+                },
+                "end": {
+                  "type": "NUMBER",
+                  "description": "Waktu selesai segmen dalam detik."
+                },
+                "text": {
+                  "type": "STRING",
+                  "description": "Teks caption maksimal 5-6 kata per layar."
+                }
+              },
+              "required": [
+                "start",
+                "end",
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "script_text",
+          "segments"
+        ]
+      }
+    }
+  },
+  "metadata": {
+    "provider": "google-gemini",
+    "model": "gemini-3.5-flash-lite",
+    "language": "id-ID",
+    "temperature": 0.8,
+    "maxOutputTokens": 3072,
+    "maxRetriesOnInvalidJson": 2,
+    "retryDelayMs": 0,
+    "systemInstruction": "Kamu adalah spesialis social media dan affiliate marketing yang menulis paket metadata publish siap tempel untuk TikTok Affiliate, IG Reels, YouTube Shorts, dan FB Pro. Tulis dalam Bahasa Indonesia yang natural, jujur, orisinal, tidak menyalin caption sumber kata per kata, dan hindari klaim berlebihan, jaminan medis/keuangan, atau informasi yang tidak didukung materi sumber.",
+    "promptTemplate": "Buat paket metadata publish multi-platform untuk video affiliate berikut.\n\nJudul video sumber: {{title}}\nKreator sumber: {{creator}}\nPlatform sumber: {{platform}}\nTopik / arahan tambahan pengguna: {{topic}}\nCaption atau deskripsi video sumber:\n{{caption}}\n\nPlatform tujuan: {{platforms}}\n\nKetentuan tiap platform:\n1. TikTok Affiliate: title maks 100 karakter, description maks 2200 karakter berisi caption persuasif + CTA keranjang kuning, 5-8 hashtag relevan, keywords untuk pencarian, meta cover_text/audience/posting_tip/notes.\n2. IG Reels: title maks 125 karakter, description maks 2200 karakter, 5-10 hashtag relevan, keywords, meta cover_text/audience/posting_tip/notes.\n3. YouTube Shorts: title maks 100 karakter, description maks 5000 karakter, 3-5 hashtag relevan, keywords/tags, meta cover_text/audience/posting_tip/notes.\n4. FB Pro: title maks 100 karakter, description maks 5000 karakter, 3-5 hashtag relevan, keywords, meta cover_text/audience/posting_tip/notes.\n\nAturan umum:\n- Gunakan Bahasa Indonesia natural dan orisinal; jangan menyalin caption sumber kata per kata.\n- Hashtag diawali tanda # tanpa spasi dan relevan dengan isi video.\n- Kembalikan HANYA JSON valid sesuai skema tanpa teks lain.",
+    "platforms": [
+      "tiktok_affiliate",
+      "ig_reels",
+      "youtube_shorts",
+      "fb_pro"
+    ],
+    "outputFormat": {
+      "type": "json",
+      "schema": {
+        "type": "OBJECT",
+        "properties": {
+          "platforms": {
+            "type": "OBJECT",
+            "properties": {
+              "tiktok_affiliate": {
+                "type": "OBJECT",
+                "properties": {
+                  "title": { "type": "STRING" },
+                  "description": { "type": "STRING" },
+                  "hashtags": { "type": "ARRAY", "items": { "type": "STRING" } },
+                  "keywords": { "type": "ARRAY", "items": { "type": "STRING" } },
+                  "meta": {
+                    "type": "OBJECT",
+                    "properties": {
+                      "cover_text": { "type": "STRING" },
+                      "audience": { "type": "STRING" },
+                      "posting_tip": { "type": "STRING" },
+                      "notes": { "type": "STRING" }
+                    },
+                    "required": ["cover_text", "audience", "posting_tip", "notes"]
+                  }
+                },
+                "required": ["title", "description", "hashtags", "keywords", "meta"]
+              },
+              "ig_reels": {
+                "type": "OBJECT",
+                "properties": {
+                  "title": { "type": "STRING" },
+                  "description": { "type": "STRING" },
+                  "hashtags": { "type": "ARRAY", "items": { "type": "STRING" } },
+                  "keywords": { "type": "ARRAY", "items": { "type": "STRING" } },
+                  "meta": {
+                    "type": "OBJECT",
+                    "properties": {
+                      "cover_text": { "type": "STRING" },
+                      "audience": { "type": "STRING" },
+                      "posting_tip": { "type": "STRING" },
+                      "notes": { "type": "STRING" }
+                    },
+                    "required": ["cover_text", "audience", "posting_tip", "notes"]
+                  }
+                },
+                "required": ["title", "description", "hashtags", "keywords", "meta"]
+              },
+              "youtube_shorts": {
+                "type": "OBJECT",
+                "properties": {
+                  "title": { "type": "STRING" },
+                  "description": { "type": "STRING" },
+                  "hashtags": { "type": "ARRAY", "items": { "type": "STRING" } },
+                  "keywords": { "type": "ARRAY", "items": { "type": "STRING" } },
+                  "meta": {
+                    "type": "OBJECT",
+                    "properties": {
+                      "cover_text": { "type": "STRING" },
+                      "audience": { "type": "STRING" },
+                      "posting_tip": { "type": "STRING" },
+                      "notes": { "type": "STRING" }
+                    },
+                    "required": ["cover_text", "audience", "posting_tip", "notes"]
+                  }
+                },
+                "required": ["title", "description", "hashtags", "keywords", "meta"]
+              },
+              "fb_pro": {
+                "type": "OBJECT",
+                "properties": {
+                  "title": { "type": "STRING" },
+                  "description": { "type": "STRING" },
+                  "hashtags": { "type": "ARRAY", "items": { "type": "STRING" } },
+                  "keywords": { "type": "ARRAY", "items": { "type": "STRING" } },
+                  "meta": {
+                    "type": "OBJECT",
+                    "properties": {
+                      "cover_text": { "type": "STRING" },
+                      "audience": { "type": "STRING" },
+                      "posting_tip": { "type": "STRING" },
+                      "notes": { "type": "STRING" }
+                    },
+                    "required": ["cover_text", "audience", "posting_tip", "notes"]
+                  }
+                },
+                "required": ["title", "description", "hashtags", "keywords", "meta"]
+              }
+            },
+            "required": ["tiktok_affiliate", "ig_reels", "youtube_shorts", "fb_pro"]
+          }
+        },
+        "required": ["platforms"]
+      }
+    }
+  },
+  "analytics": {
+    "milestones": [
+      "h1",
+      "h3",
+      "h7"
+    ],
+    "thresholds": {
+      "winnerMinViews": 50000,
+      "averageMinViews": 5000,
+      "winnerMinClicks": 1000,
+      "averageMinClicks": 100
+    },
+    "maxWinningHooksInPrompt": 5
+  },
+  "elevenlabs": {
+    "apiBaseUrl": "https://api.elevenlabs.io/v1",
+    "voiceId": "",
+    "modelId": "eleven_multilingual_v2",
+    "outputFormat": "mp3_44100_128",
+    "stability": 0.5,
+    "similarityBoost": 0.75,
+    "style": 0.2,
+    "useSpeakerBoost": true,
+    "maxRetries": 2,
+    "retryDelayMs": 1000,
+    "timeoutMs": 180000
+  },
+  "trim_end_seconds": 3.5,
+  "visual_transform": {
+    "zoom_scale": 1.12,
+    "offset_x": 0.04,
+    "offset_y": 0.03,
+    "color_tweak": "eq=brightness=0.02:contrast=1.05:saturation=1.08"
+  },
+  "subtitle_style": {
+    "BorderStyle": 3,
+    "BackColour": "&H80000000&",
+    "Alignment": 2,
+    "MarginV": 180
+  },
+  "product_broll": {
+    "enabled": true,
+    "basename": "product_broll",
+    "extensions": ["mp4", "mov", "m4v", "webm", "mkv", "jpg", "jpeg", "png", "webp"],
+    "duration_seconds": 5,
+    "width_ratio": 0.62
+  },
+  "transform": {
+    "zoom": 1.12,
+    "zoom_scale": 1.12,
+    "offset_x": 0.04,
+    "offset_y": 0.03,
+    "cropMode": "center",
+    "eq": {
+      "brightness": 0.02,
+      "contrast": 1.05,
+      "saturation": 1.08
+    },
+    "color_tweak": "eq=brightness=0.02:contrast=1.05:saturation=1.08"
+  },
+  "subtitle": {
+    "burnIn": true,
+    "priority": [
+      "ass",
+      "srt"
+    ],
+    "assFile": "assets/captions.ass",
+    "srtFile": "assets/captions.srt",
+    "fontName": "Arial",
+    "fontSize": 64,
+    "bold": true,
+    "primaryColor": "&H00FFFFFF",
+    "outlineColor": "&H00000000",
+    "backColor": "&H80000000&",
+    "borderStyle": 3,
+    "outline": 5,
+    "shadow": 1,
+    "alignment": 2,
+    "marginL": 80,
+    "marginR": 80,
+    "marginV": 180,
+    "srtForceStyle": "FontName=Arial,FontSize=20,Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BackColour=&H80000000,Outline=2,Shadow=1,Alignment=2,MarginV=40"
+  },
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "pixelFormat": "yuv420p",
+    "scaleMode": "cover"
+  },
+  "encoders": {
+    "preferred": "h264_nvenc",
+    "fallback": "libx264",
+    "probeTimeoutMs": 20000,
+    "forbidden": [
+      "av1",
+      "libsvtav1",
+      "libaom-av1",
+      "av1_nvenc",
+      "av1_amf",
+      "av1_qsv"
+    ],
+    "h264_nvenc": {
+      "preset": "p4",
+      "tune": "hq",
+      "rc": "vbr",
+      "cq": 23,
+      "b": "0",
+      "profile": "high",
+      "level": "4.2"
+    },
+    "libx264": {
+      "preset": "veryfast",
+      "crf": "20",
+      "profile": "high",
+      "level": "4.2"
+    }
+  },
+  "encoding": {
+    "codec": "h264_nvenc",
+    "fallbackCodec": "libx264",
+    "preset": "p4",
+    "cq": 23,
+    "pixelFormat": "yuv420p",
+    "audioSampleRate": 48000,
+    "faststart": true,
+    "disallowAv1": true,
+    "removeMetadata": true,
+    "discardSourceAudio": true
+  },
+  "audio": {
+    "codec": "aac",
+    "bitrate": "192k",
+    "sampleRate": 48000,
+    "channels": 2,
+    "normalization": {
+      "enabled": true,
+      "filter": "loudnorm",
+      "params": "I=-16:TP=-1.5:LRA=11"
+    },
+    "bgm": {
+      "enabled": true,
+      "file": "assets/bgm.mp3",
+      "volume": 0.12,
+      "amixInputs": 2,
+      "dropoutTransition": 2,
+      "loop": true
+    }
+  },
+  "container": {
+    "format": "mp4",
+    "movflags": "+faststart"
+  },
+  "processing": {
+    "loopVideo": true,
+    "shortest": true,
+    "stripMetadata": true,
+    "bitexact": true,
+    "discardSourceAudio": true,
+    "dynamicEncoderProbe": true,
+    "maxConcurrentRenders": 1
+  },
+  "output": {
+    "rawFileName": "source",
+    "voiceoverFile": "assets/voiceover.mp3",
+    "captionsAssFile": "assets/captions.ass",
+    "captionsSrtFile": "assets/captions.srt",
+    "naskahFile": "assets/naskah.txt",
+    "scriptFile": "assets/script.json",
+    "finalFile": "final/ready_to_upload.mp4"
+  }
+}

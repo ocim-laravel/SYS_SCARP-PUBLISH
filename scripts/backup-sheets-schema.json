@@ -1,0 +1,419 @@
+{
+  "version": "1.0.0",
+  "backupType": "google-sheets-schema",
+  "project": "Affiliate Clipper Suite",
+  "description": "Backup skema Google Sheets untuk antrean konten 3 modul (Scrape -> Produksi -> Publish).",
+  "updatedAt": "2026-12-25",
+  "spreadsheet": {
+    "suggestedTitle": "Affiliate Clipper Suite - Content Queue",
+    "defaultSheetName": "ContentQueue",
+    "scrapeDocumentationSheet": "ScrapeDocumentation",
+    "performanceReviewSheet": "PerformanceReview",
+    "timezone": "Asia/Jakarta",
+    "headerRow": 1,
+    "frozenRows": 1
+  },
+  "statusFlow": [
+    {
+      "status": "DOWNLOADED",
+      "module": "scrape",
+      "description": "Aset mentah, metadata, relative_path, dan local_path sudah tersimpan."
+    },
+    {
+      "status": "SCRIPT_READY",
+      "module": "production",
+      "description": "Naskah Gemini/Captions dan subtitle .ass/.srt sudah tersimpan di folder assets/ (siap voiceover & render)."
+    },
+    {
+      "status": "EDITED",
+      "module": "production",
+      "description": "Naskah, voiceover, caption, dan final/ready_to_upload.mp4 sudah selesai."
+    },
+    {
+      "status": "SCHEDULED",
+      "module": "publish",
+      "description": "Item EDITED sudah diberi jadwal unggah berjeda."
+    },
+    {
+      "status": "PUBLISHING",
+      "module": "publish",
+      "description": "Proses unggah sedang berjalan (dikunci agar tidak dobel)."
+    },
+    {
+      "status": "PUBLISHED",
+      "module": "publish",
+      "description": "Status legacy (POST /api/publish/:id/published); dianggap sama dengan POSTED pada antrean Modul 3."
+    },
+    {
+      "status": "POSTED",
+      "module": "publish",
+      "description": "Video sudah diunggah manual (keranjang kuning/upload langsung) dan ditandai lewat POST /api/publish/:jobId/mark-posted; URL & ID video tercatat."
+    },
+    {
+      "status": "FAILED",
+      "module": "any",
+      "description": "Gagal di salah satu tahap; detail ada di last_error."
+    }
+  ],
+  "pathConventions": {
+    "mediaRoot": "media/asset",
+    "sessionFolder": "sesi(DD.MM.YYYY)",
+    "jobFolder": "<nama-video-tersanitasi>",
+    "jobSubfolders": [
+      "raw",
+      "assets",
+      "final"
+    ],
+    "relativePathBase": "PROJECT_ROOT",
+    "relativePathSeparator": "/",
+    "finalVideoRelativePath": "<sessionFolder>/<jobFolder>/final/ready_to_upload.mp4"
+  },
+  "sheets": [
+    {
+      "name": "ContentQueue",
+      "purpose": "Antrean utama lintas modul. Modul 1 menulis DOWNLOADED, Modul 2 memproses DOWNLOADED -> EDITED, Modul 3 membaca EDITED sesuai schedule_at.",
+      "primaryKey": "id",
+      "columns": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "ID unik item (UUID/ULID), kunci idempotensi antar modul."
+        },
+        {
+          "name": "source_url",
+          "type": "url",
+          "required": true,
+          "description": "URL asli video sumber."
+        },
+        {
+          "name": "source_platform",
+          "type": "string",
+          "required": false,
+          "description": "Platform sumber, mis. youtube, tiktok, instagram."
+        },
+        {
+          "name": "source_video_id",
+          "type": "string",
+          "required": false,
+          "description": "ID video di platform sumber jika tersedia."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "Judul asli video."
+        },
+        {
+          "name": "creator",
+          "type": "string",
+          "required": false,
+          "description": "Nama kreator / channel sumber."
+        },
+        {
+          "name": "duration_seconds",
+          "type": "number",
+          "required": false,
+          "description": "Durasi video sumber dalam detik."
+        },
+        {
+          "name": "downloaded_at",
+          "type": "datetime",
+          "required": false,
+          "description": "Waktu scrape/unduh selesai (ISO 8601)."
+        },
+        {
+          "name": "session_key",
+          "type": "string",
+          "required": true,
+          "description": "Tanggal sesi format DD.MM.YYYY, mis. 25.12.2026."
+        },
+        {
+          "name": "session_folder",
+          "type": "string",
+          "required": true,
+          "description": "Folder sesi relatif terhadap media/asset, mis. sesi(25.12.2026)."
+        },
+        {
+          "name": "job_folder",
+          "type": "string",
+          "required": true,
+          "description": "Nama video tersanitasi (tanpa emoji/karakter ilegal Windows)."
+        },
+        {
+          "name": "metadata_path",
+          "type": "string",
+          "required": false,
+          "description": "Path file metadata JSON hasil scrape."
+        },
+        {
+          "name": "relative_path",
+          "type": "string",
+          "required": true,
+          "description": "Path relatif terhadap PROJECT_ROOT ke file video mentah hasil unduhan."
+        },
+        {
+          "name": "local_path",
+          "type": "string",
+          "required": true,
+          "description": "Path absolut file video mentah hasil unduhan di Drive D."
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "DOWNLOADED",
+            "SCRIPT_READY",
+            "EDITED",
+            "SCHEDULED",
+            "PUBLISHING",
+            "POSTED",
+            "PUBLISHED",
+            "FAILED"
+          ],
+          "description": "Status alur produksi; Default saat insert oleh Modul 1 adalah DOWNLOADED."
+        },
+        {
+          "name": "naskah",
+          "type": "string",
+          "required": false,
+          "description": "Naskah transformatif hasil Gemini untuk voiceover dan caption."
+        },
+        {
+          "name": "captions_ass_path",
+          "type": "string",
+          "required": false,
+          "description": "Path absolut assets/captions.ass untuk burn-in subtitle."
+        },
+        {
+          "name": "captions_srt_path",
+          "type": "string",
+          "required": false,
+          "description": "Path absolut assets/captions.srt."
+        },
+        {
+          "name": "voiceover_path",
+          "type": "string",
+          "required": false,
+          "description": "Path absolut assets/voiceover.mp3 hasil ElevenLabs."
+        },
+        {
+          "name": "final_video_path",
+          "type": "string",
+          "required": false,
+          "description": "Path absolut final/ready_to_upload.mp4."
+        },
+        {
+          "name": "render_encoder",
+          "type": "string",
+          "required": false,
+          "description": "Encoder yang benar-benar dipakai saat render, mis. h264_nvenc atau libx264."
+        },
+        {
+          "name": "rendered_at",
+          "type": "datetime",
+          "required": false,
+          "description": "Waktu render selesai (ISO 8601)."
+        },
+        {
+          "name": "schedule_at",
+          "type": "datetime",
+          "required": false,
+          "description": "Jadwal unggah berjeda (ISO 8601, zona Asia/Jakarta)."
+        },
+        {
+          "name": "publish_attempts",
+          "type": "integer",
+          "required": false,
+          "default": 0,
+          "description": "Jumlah percobaan unggah."
+        },
+        {
+          "name": "published_at",
+          "type": "datetime",
+          "required": false,
+          "description": "Waktu unggah berhasil (ISO 8601)."
+        },
+        {
+          "name": "publish_url",
+          "type": "url",
+          "required": false,
+          "description": "URL video yang sudah dipublikasikan."
+        },
+        {
+          "name": "platform_video_id",
+          "type": "string",
+          "required": false,
+          "description": "ID video di platform tujuan setelah publish."
+        },
+        {
+          "name": "last_error",
+          "type": "string",
+          "required": false,
+          "description": "Pesan error terakhir jika status FAILED; kosongkan setelah pulih."
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "required": true,
+          "description": "Waktu baris dibuat (ISO 8601)."
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "required": true,
+          "description": "Waktu terakhir baris diubah oleh modul mana pun (ISO 8601)."
+        }
+      ]
+    },
+    {
+      "name": "ScrapeDocumentation",
+      "purpose": "Dokumentasi hasil scrape Modul 1 (satu baris per unduhan sukses). Header 15 kolom sesuai spesifikasi Fase 2.",
+      "primaryKey": "job_id",
+      "columns": [
+        {
+          "name": "job_id",
+          "type": "string",
+          "required": true,
+          "description": "ID unik job (sama dengan kolom id pada ContentQueue)."
+        },
+        {
+          "name": "timestamp",
+          "type": "datetime",
+          "required": true,
+          "description": "Waktu scrape selesai (ISO 8601)."
+        },
+        {
+          "name": "sesi_folder",
+          "type": "string",
+          "required": true,
+          "description": "Folder sesi, mis. sesi(25.12.2026)."
+        },
+        {
+          "name": "platform",
+          "type": "string",
+          "required": false,
+          "description": "Platform sumber: tiktok, instagram, youtube, dll."
+        },
+        {
+          "name": "source_url",
+          "type": "url",
+          "required": true,
+          "description": "URL asli video sumber."
+        },
+        {
+          "name": "custom_title",
+          "type": "string",
+          "required": false,
+          "description": "Judul custom dari pengguna, atau judul asli bila customTitle tidak diisi."
+        },
+        {
+          "name": "caption_src",
+          "type": "string",
+          "required": false,
+          "description": "Deskripsi/caption lengkap video sumber."
+        },
+        {
+          "name": "likes",
+          "type": "integer",
+          "required": false,
+          "description": "Jumlah likes video sumber."
+        },
+        {
+          "name": "comments",
+          "type": "integer",
+          "required": false,
+          "description": "Jumlah komentar video sumber."
+        },
+        {
+          "name": "views",
+          "type": "integer",
+          "required": false,
+          "description": "Jumlah views/penayangan video sumber."
+        },
+        {
+          "name": "relative_path",
+          "type": "string",
+          "required": true,
+          "description": "Path video mentah relatif terhadap root proyek (separator '/')."
+        },
+        {
+          "name": "local_path",
+          "type": "string",
+          "required": true,
+          "description": "Path absolut lengkap video mentah di Drive D."
+        },
+        {
+          "name": "final_video_path",
+          "type": "string",
+          "required": false,
+          "description": "Path absolut video final (kosong setelah scrape, diisi Modul 2)."
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "DOWNLOADED",
+            "SCRIPT_READY",
+            "EDITED",
+            "SCHEDULED",
+            "PUBLISHING",
+            "POSTED",
+            "PUBLISHED",
+            "FAILED"
+          ],
+          "description": "Status alur produksi; status awal setelah scrape sukses adalah DOWNLOADED."
+        },
+        {
+          "name": "notes",
+          "type": "string",
+          "required": false,
+          "description": "Catatan tambahan: kreator, durasi, file mentah, jumlah retry."
+        }
+      ]
+    },
+    {
+      "name": "PerformanceReview",
+      "purpose": "Evaluasi performa video POSTED pada H+1, H+3, dan H+7 (Bagian 5 - Analytics & Review Loop). Satu baris per job, di-upsert berdasarkan job_id.",
+      "primaryKey": "job_id",
+      "columns": [
+        { "name": "job_id", "type": "string", "required": true, "description": "ID job (sama dengan kolom id pada ContentQueue)." },
+        { "name": "title", "type": "string", "required": false, "description": "Judul video." },
+        { "name": "platform", "type": "string", "required": false, "description": "Platform sumber video." },
+        { "name": "publish_url", "type": "url", "required": false, "description": "URL publikasi video." },
+        { "name": "published_at", "type": "datetime", "required": false, "description": "Waktu tayang (ISO 8601)." },
+        { "name": "target_platforms", "type": "string", "required": false, "description": "Daftar platform target dipisah koma." },
+        { "name": "h1_checked_at", "type": "datetime", "required": false, "description": "Waktu cek H+1." },
+        { "name": "h1_views", "type": "integer", "required": false, "description": "Views H+1." },
+        { "name": "h1_likes", "type": "integer", "required": false, "description": "Likes H+1." },
+        { "name": "h1_comments", "type": "integer", "required": false, "description": "Comments H+1." },
+        { "name": "h1_clicks", "type": "integer", "required": false, "description": "Clicks/klik tautan H+1." },
+        { "name": "h1_status_performa", "type": "enum", "required": false, "values": ["WINNER", "AVERAGE", "FLOP"], "description": "Status performa H+1." },
+        { "name": "h3_checked_at", "type": "datetime", "required": false, "description": "Waktu cek H+3." },
+        { "name": "h3_views", "type": "integer", "required": false, "description": "Views H+3." },
+        { "name": "h3_likes", "type": "integer", "required": false, "description": "Likes H+3." },
+        { "name": "h3_comments", "type": "integer", "required": false, "description": "Comments H+3." },
+        { "name": "h3_clicks", "type": "integer", "required": false, "description": "Clicks H+3." },
+        { "name": "h3_status_performa", "type": "enum", "required": false, "values": ["WINNER", "AVERAGE", "FLOP"], "description": "Status performa H+3." },
+        { "name": "h7_checked_at", "type": "datetime", "required": false, "description": "Waktu cek H+7." },
+        { "name": "h7_views", "type": "integer", "required": false, "description": "Views H+7." },
+        { "name": "h7_likes", "type": "integer", "required": false, "description": "Likes H+7." },
+        { "name": "h7_comments", "type": "integer", "required": false, "description": "Comments H+7." },
+        { "name": "h7_clicks", "type": "integer", "required": false, "description": "Clicks H+7." },
+        { "name": "h7_status_performa", "type": "enum", "required": false, "values": ["WINNER", "AVERAGE", "FLOP"], "description": "Status performa H+7." },
+        { "name": "latest_milestone", "type": "string", "required": false, "description": "Milestone terakhir yang dievaluasi (h1/h3/h7)." },
+        { "name": "latest_status_performa", "type": "enum", "required": false, "values": ["WINNER", "AVERAGE", "FLOP"], "description": "Status performa milestone terakhir." },
+        { "name": "latest_views", "type": "integer", "required": false, "description": "Views milestone terakhir." },
+        { "name": "latest_likes", "type": "integer", "required": false, "description": "Likes milestone terakhir." },
+        { "name": "latest_comments", "type": "integer", "required": false, "description": "Comments milestone terakhir." },
+        { "name": "latest_clicks", "type": "integer", "required": false, "description": "Clicks milestone terakhir." },
+        { "name": "winning_hook_id", "type": "string", "required": false, "description": "ID referensi winning hook di data/state/winning_hooks.json (kosong bila belum ditandai)." },
+        { "name": "winning_marked_at", "type": "datetime", "required": false, "description": "Waktu video ditandai sebagai referensi Winning Hook." },
+        { "name": "evaluation_updated_at", "type": "datetime", "required": false, "description": "Waktu terakhir evaluasi diubah." },
+        { "name": "notes", "type": "string", "required": false, "description": "Catatan evaluasi terakhir." }
+      ]
+    }
+  ]
+}

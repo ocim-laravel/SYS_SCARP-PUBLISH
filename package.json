@@ -1,0 +1,27 @@
+{
+  "name": "affiliate-clipper-suite",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Affiliate Clipper Suite: scrape, produksi naskah/voiceover/render, dan publish terjadwal.",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "scripts": {
+    "dev": "node node_modules/concurrently/dist/bin/index.js -k -n api,web -c cyan,magenta \"npm run dev -w @affiliate-clipper/api\" \"npm run dev -w @affiliate-clipper/web\"",
+    "dev:api": "npm run dev -w @affiliate-clipper/api",
+    "dev:web": "npm run dev -w @affiliate-clipper/web",
+    "build": "npm run build -w @affiliate-clipper/web",
+    "test": "npm test -w @affiliate-clipper/api",
+    "check:binaries": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/check-binaries.ps1",
+    "check:binaries:bat": "call scripts\\check-binaries.bat",
+    "cleanup:temp": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/cleanup-temp.ps1",
+    "verify:sheets-schema": "node -e \"const fs=require('fs'); const s=JSON.parse(fs.readFileSync('scripts/backup-sheets-schema.json','utf8')); const q=s.sheets.find(x=>x.name===s.spreadsheet.defaultSheetName); if(!q) throw new Error('Sheet default tidak ditemukan'); const cols=q.columns.map(c=>c.name); console.log('OK:', q.name, '(' + cols.length + ' kolom)');\""
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

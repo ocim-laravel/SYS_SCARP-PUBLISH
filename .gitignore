@@ -1,0 +1,63 @@
+# ============================================================
+# Affiliate Clipper Suite - .gitignore
+# ============================================================
+
+# --- Environment & secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# --- Kredensial Google / service account (JSON) ---
+# Path default di .env: config/google-service-account.json
+/config/google-service-account.json
+/config/google-*.json
+*credential*.json
+*service-account*.json
+*service_account*.json
+gcp-*.json
+client_secret*.json
+token.json
+*oauth*token*.json
+config/credentials/
+secrets/
+
+# --- Cookies yt-dlp ---
+cookies*.txt
+*cookies.txt
+*.cookies.txt
+config/cookies.txt
+
+# --- Media & data runtime (besar / privat, wajib di Drive D) ---
+media/
+data/
+
+# --- Dependency, tool portable & build output ---
+node_modules/
+/bin/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# --- Log & temp ---
+*.log
+logs/
+*.tmp
+*.temp
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
